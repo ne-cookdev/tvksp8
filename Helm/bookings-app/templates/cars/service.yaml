@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: cars-service
+  labels:
+    app: cars-service
+spec:
+  selector:
+    app: cars-service
+  type: ClusterIP
+  ports:
+    - protocol: TCP
+      port: {{ .Values.carsService.port }}
+      targetPort: {{ .Values.carsService.port }}

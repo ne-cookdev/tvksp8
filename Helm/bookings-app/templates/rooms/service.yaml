@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: rooms-service
+  labels:
+    app: rooms-service
+spec:
+  selector:
+    app: rooms-service
+  type: ClusterIP
+  ports:
+    - protocol: TCP
+      port: {{ .Values.roomsService.port }}
+      targetPort: {{ .Values.roomsService.port }}

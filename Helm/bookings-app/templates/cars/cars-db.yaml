@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.carsDb.name }}
+  labels:
+    app: {{ .Values.carsDb.name }}
+spec:
+  replicas: {{ .Values.global.replicas }}
+  selector:
+    matchLabels:
+      app: {{ .Values.carsDb.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.carsDb.name }}
+    spec:
+      containers:
+        - name: {{ .Values.carsDb.name }}
+          image: {{ .Values.carsDb.image }}
+          ports:
+            - containerPort: {{ .Values.carsDb.port }}
+          env:
+            - name: POSTGRES_DB
+              value: {{ .Values.carsDb.database }}
+            - name: POSTGRES_USER
+              value: {{ .Values.carsDb.user }}
+            - name: POSTGRES_PASSWORD
+              value: {{ .Values.carsDb.password }}
+          volumeMounts:
+            - name: cars-db-storage
+              mountPath: /var/lib/postgresql/data
+      volumes:
+        - name: cars-db-storage
+          persistentVolumeClaim:
+            claimName: cars-db-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.carsDb.name }}
+spec:
+  selector:
+    app: {{ .Values.carsDb.name }}
+  ports:
+    - port: {{ .Values.carsDb.port }}
+      targetPort: {{ .Values.carsDb.port }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: cars-db-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: {{ .Values.carsDb.storage }}

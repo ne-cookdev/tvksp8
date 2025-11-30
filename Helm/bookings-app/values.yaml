@@ -1,0 +1,96 @@
+global:
+  imagePullPolicy: IfNotPresent
+  replicas: 1
+  resources:
+    requests:
+      cpu: 200m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+roomsService:
+  image: rksp/rooms-service:dev
+  port: 8081
+  db:
+    url: jdbc:postgresql://rooms-db:5432/roomsdb
+    username: rooms
+    password: roomspass
+  kafka:
+    bootstrapServers: my-kafka.kafka.svc.cluster.local:9092
+
+roomsDb:
+  image: postgres:17
+  name: rooms-db
+  user: rooms
+  password: roomspass
+  database: roomsdb
+  port: 5432
+  storage: 5Gi
+
+bookingService:
+  image: rksp/booking-service:dev
+  port: 8082
+  db:
+    url: jdbc:postgresql://booking-db:5432/bookingdb
+    username: booking
+    password: bookingpass
+  kafka:
+    bootstrapServers: my-kafka.kafka.svc.cluster.local:9092
+
+bookingDb:
+  image: postgres:17
+  name: booking-db
+  user: booking
+  password: bookingpass
+  database: bookingdb
+  port: 5432
+  storage: 5Gi
+
+carsService:
+  image: rksp/cars-service:dev
+  port: 8083
+  db:
+    url: jdbc:postgresql://cars-db:5432/carsdb
+    username: cars
+    password: carspass
+  kafka:
+    bootstrapServers: my-kafka.kafka.svc.cluster.local:9092
+
+carsDb:
+  image: postgres:17
+  name: cars-db
+  user: cars
+  password: carspass
+  database: carsdb
+  port: 5432
+  storage: 5Gi
+
+
+configServer:
+  image: rksp/config-server:dev
+  port: 8888
+
+eurekaServer:
+  image: rksp/eureka-server:dev
+  port: 8761
+
+gateway:
+  image: rksp/gateway-service:dev
+  port: 8080
+
+zookeeper:
+  image: confluentinc/cp-zookeeper:7.0.1
+  port: 2181
+
+kafka:
+  image: confluentinc/cp-kafka:7.0.1
+  port: 9092
+
+redis:
+  image: redis:7
+  port: 6379
+
+pgadmin:
+  image: dpage/pgadmin4:latest
+  port: 5050

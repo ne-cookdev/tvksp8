@@ -1,0 +1,185 @@
+version: '3.8'
+
+services:
+  # ====================
+  #  CONFIG SERVER
+  # ====================
+  config-server:
+    build: ./config-server
+    container_name: config-server
+    ports:
+      - "8888:8888"
+    depends_on:
+      - eureka-server
+    networks:
+      - backend
+
+  # ====================
+  #  EUREKA SERVER
+  # ====================
+  eureka-server:
+    build: ./eureka-server
+    container_name: eureka-server
+    ports:
+      - "8761:8761"
+    networks:
+      - backend
+
+
+  # ====================
+  #  GATEWAY
+  # ====================
+  gateway-service:
+    build: ./gateway-service
+    container_name: gateway-service
+    ports:
+      - "8080:8080"
+    environment:
+      OAUTH2_GITHUB_ID: Ov23ctMHWDn8WCqZ0ZQt
+      OAUTH2_GITHUB_SECRET: 44f3b880605b7644adb5c6adec7ebf890a88c222
+    depends_on:
+      - eureka-server
+      - booking-service
+      - config-server
+      - redis
+    networks:
+      - backend
+
+  redis:
+    image: redis:8
+    container_name: redis
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+    - redis-data:/data
+    ports:
+      - "6379:6379"
+    networks:
+      - backend
+
+
+  # ====================
+  # ROOMS SERVICE + DB
+  # ====================
+  rooms-db:
+    image: postgres:17
+    container_name: rooms-db
+    environment:
+      POSTGRES_DB: roomsdb
+      POSTGRES_USER: rooms
+      POSTGRES_PASSWORD: roomspass
+    ports:
+      - "5434:5432"
+    volumes:
+      - rooms_db_data:/var/lib/postgresql/data
+    networks:
+      - backend
+
+  rooms-service:
+    build: ./rooms-service
+    container_name: rooms-service
+    depends_on:
+      - rooms-db
+      - eureka-server
+      - config-server
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      SPRING_DATASOURCE_URL: jdbc:postgresql://rooms-db:5432/roomsdb
+      SPRING_DATASOURCE_USERNAME: rooms
+      SPRING_DATASOURCE_PASSWORD: roomspass
+    networks:
+      - backend
+
+
+  # ====================
+  # BOOKING SERVICE + DB
+  # ====================
+  booking-db:
+    image: postgres:17
+    container_name: booking-db
+    environment:
+      POSTGRES_DB: bookingdb
+      POSTGRES_USER: booking
+      POSTGRES_PASSWORD: bookingpass
+    ports:
+      - "5435:5432"
+    volumes:
+      - booking_db_data:/var/lib/postgresql/data
+    networks:
+      - backend
+
+  booking-service:
+    build: ./bookings-service
+    container_name: booking-service
+    depends_on:
+      - booking-db
+      - rooms-service
+      - eureka-server
+      - config-server
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      SPRING_DATASOURCE_URL: jdbc:postgresql://booking-db:5432/bookingdb
+      SPRING_DATASOURCE_USERNAME: booking
+      SPRING_DATASOURCE_PASSWORD: bookingpass
+    networks:
+      - backend
+
+  # ====================
+  # CAR SERVICE + DB
+  # ====================
+  cars-db:
+    image: postgres:17
+    container_name: cars-db
+    environment:
+      POSTGRES_DB: carsdb
+      POSTGRES_USER: cars
+      POSTGRES_PASSWORD: carspass
+    ports:
+      - "5436:5432"
+    volumes:
+      - cars_db_data:/var/lib/postgresql/data
+    networks:
+      - backend
+
+  cars-service:
+    build: ./cars-service
+    container_name: cars-service
+    depends_on:
+      - cars-db
+      - rooms-service
+      - eureka-server
+      - config-server
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      SPRING_DATASOURCE_URL: jdbc:postgresql://cars-db:5432/carsdb
+      SPRING_DATASOURCE_USERNAME: cars
+      SPRING_DATASOURCE_PASSWORD: carspass
+    networks:
+      - backend
+
+
+  # ====================
+  # PGADMIN (optional)
+  # ====================
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin
+    ports:
+      - "5050:80"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    networks:
+      - backend
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin 
+
+networks:
+  backend:
+    driver: bridge
+
+volumes:
+  rooms_db_data:
+  booking_db_data:
+  cars_db_data:
+  pgadmin_data:
+  redis-data:

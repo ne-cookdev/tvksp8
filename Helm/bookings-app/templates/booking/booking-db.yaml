@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.bookingDb.name }}
+  labels:
+    app: {{ .Values.bookingDb.name }}
+spec:
+  replicas: {{ .Values.global.replicas }}
+  selector:
+    matchLabels:
+      app: {{ .Values.bookingDb.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.bookingDb.name }}
+    spec:
+      containers:
+        - name: {{ .Values.bookingDb.name }}
+          image: {{ .Values.bookingDb.image }}
+          ports:
+            - containerPort: {{ .Values.bookingDb.port }}
+          env:
+            - name: POSTGRES_DB
+              value: {{ .Values.bookingDb.database }}
+            - name: POSTGRES_USER
+              value: {{ .Values.bookingDb.user }}
+            - name: POSTGRES_PASSWORD
+              value: {{ .Values.bookingDb.password }}
+          volumeMounts:
+            - name: booking-db-storage
+              mountPath: /var/lib/postgresql/data
+      volumes:
+        - name: booking-db-storage
+          persistentVolumeClaim:
+            claimName: booking-db-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.bookingDb.name }}
+spec:
+  selector:
+    app: {{ .Values.bookingDb.name }}
+  ports:
+    - port: {{ .Values.bookingDb.port }}
+      targetPort: {{ .Values.bookingDb.port }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: booking-db-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: {{ .Values.bookingDb.storage }}

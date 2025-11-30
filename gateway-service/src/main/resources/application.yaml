@@ -1,0 +1,69 @@
+spring:
+  application:
+    name: gateway-service
+  session:
+    store-type: redis
+    redis:
+      namespace: gateway:session
+      flush-mode: on-save
+      save-mode: on-get
+
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          routes:
+            - id: rooms_route
+              uri: http://rooms-service:8081
+              predicates:
+                - Path=/rooms/**
+              filters:
+                - StripPrefix=1
+
+            - id: booking_route
+              uri: http://booking-service:8082
+              predicates:
+                - Path=/bookings/**
+              filters:
+                - StripPrefix=1
+
+            - id: cars_route
+              uri: http://cars-service:8083
+              predicates:
+                - Path=/cars/**
+              filters:
+                - StripPrefix=1
+  security:
+    oauth2:
+      client:
+        registration:
+          github:
+            client-id: ${OAUTH2_GITHUB_ID}
+            client-secret: ${OAUTH2_GITHUB_SECRET}
+  data:
+    redis:
+      host: redis
+      port: 6379
+      password:
+
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG
+    org.springframework.cloud.gateway.route.RouteDefinitionLocator: TRACE
+
+management:
+  endpoint:
+    gateway:
+      enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+
+server:
+  port: 8080
+
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: http://eureka-server:8761/eureka/

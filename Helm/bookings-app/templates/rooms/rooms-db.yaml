@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.roomsDb.name }}
+  labels:
+    app: {{ .Values.roomsDb.name }}
+spec:
+  replicas: {{ .Values.global.replicas }}
+  selector:
+    matchLabels:
+      app: {{ .Values.roomsDb.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.roomsDb.name }}
+    spec:
+      containers:
+        - name: {{ .Values.roomsDb.name }}
+          image: {{ .Values.roomsDb.image }}
+          ports:
+            - containerPort: {{ .Values.roomsDb.port }}
+          env:
+            - name: POSTGRES_DB
+              value: {{ .Values.roomsDb.database }}
+            - name: POSTGRES_USER
+              value: {{ .Values.roomsDb.user }}
+            - name: POSTGRES_PASSWORD
+              value: {{ .Values.roomsDb.password }}
+          volumeMounts:
+            - name: rooms-db-data
+              mountPath: /var/lib/postgresql/data
+      volumes:
+        - name: rooms-db-data
+          persistentVolumeClaim:
+            claimName: rooms-db-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.roomsDb.name }}
+spec:
+  selector:
+    app: {{ .Values.roomsDb.name }}
+  ports:
+    - port: {{ .Values.roomsDb.port }}
+      targetPort: {{ .Values.roomsDb.port }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: rooms-db-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: {{ .Values.roomsDb.storage }}

@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rooms-service
+  labels:
+    app: rooms-service
+spec:
+  replicas: {{ .Values.global.replicas }}
+  selector:
+    matchLabels:
+      app: rooms-service
+  template:
+    metadata:
+      labels:
+        app: rooms-service
+    spec:
+      containers:
+        - name: rooms-service
+          image: {{ .Values.roomsService.image }}
+          imagePullPolicy: {{ .Values.global.imagePullPolicy }}
+          ports:
+            - containerPort: {{ .Values.roomsService.port }}
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: dev
+            - name: SPRING_DATASOURCE_URL
+              value: {{ .Values.roomsService.db.url }}
+            - name: SPRING_DATASOURCE_USERNAME
+              value: {{ .Values.roomsService.db.username }}
+            - name: SPRING_DATASOURCE_PASSWORD
+              value: {{ .Values.roomsService.db.password }}
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              value: {{ .Values.roomsService.kafka.bootstrapServers }}
+          resources:
+            requests:
+              cpu: {{ .Values.global.resources.requests.cpu }}
+              memory: {{ .Values.global.resources.requests.memory }}
+            limits:
+              cpu: {{ .Values.global.resources.limits.cpu }}
+              memory: {{ .Values.global.resources.limits.memory }}
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: {{ .Values.roomsService.port }}
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: {{ .Values.roomsService.port }}
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          startupProbe:
+            httpGet:
+              path: /actuator/health
+              port: {{ .Values.roomsService.port }}
+            failureThreshold: 30
+            periodSeconds: 10
