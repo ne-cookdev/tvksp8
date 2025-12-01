@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rooms-postgres-exporter
+  labels:
+    app: rooms-postgres-exporter
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: rooms-postgres-exporter
+  template:
+    metadata:
+      labels:
+        app: rooms-postgres-exporter
+    spec:
+      containers:
+        - name: postgres-exporter
+          image: prometheuscommunity/postgres-exporter:latest
+          env:
+            - name: DATA_SOURCE_URI
+              value: "{{ .Values.roomsDb.name }}:{{ .Values.roomsDb.port }}/{{ .Values.roomsDb.database }}?sslmode=disable"
+            - name: DATA_SOURCE_USER
+              value: {{ .Values.roomsDb.user }}
+            - name: DATA_SOURCE_PASS
+              value: {{ .Values.roomsDb.password }}
+          ports:
+            - containerPort: 9187
+          resources:
+            requests:
+              cpu: {{ .Values.global.resources.requests.cpu }}
+              memory: {{ .Values.global.resources.requests.memory }}
+            limits:
+              cpu: {{ .Values.global.resources.limits.cpu }}
+              memory: {{ .Values.global.resources.limits.memory }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rooms-postgres-exporter
+spec:
+  selector:
+    app: rooms-postgres-exporter
+  ports:
+    - protocol: TCP
+      port: 9187
+      targetPort: 9187

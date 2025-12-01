@@ -34,13 +34,13 @@ spec:
               memory: {{ .Values.global.resources.limits.memory }}
           readinessProbe:
             httpGet:
-              path: /actuator/health
+              path: /actuator/health/readiness
               port: {{ .Values.gateway.port }}
             initialDelaySeconds: 5
             periodSeconds: 5
           livenessProbe:
             httpGet:
-              path: /actuator/health
+              path: /actuator/health/liveness
               port: {{ .Values.gateway.port }}
             initialDelaySeconds: 10
             periodSeconds: 10

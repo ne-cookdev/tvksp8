@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: booking-postgres-exporter
+  labels:
+    app: booking-postgres-exporter
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: booking-postgres-exporter
+  template:
+    metadata:
+      labels:
+        app: booking-postgres-exporter
+    spec:
+      containers:
+        - name: postgres-exporter
+          image: prometheuscommunity/postgres-exporter:latest
+          env:
+            - name: DATA_SOURCE_URI
+              value: "{{ .Values.bookingDb.name }}:{{ .Values.bookingDb.port }}/{{ .Values.bookingDb.database }}?sslmode=disable"
+            - name: DATA_SOURCE_USER
+              value: {{ .Values.bookingDb.user }}
+            - name: DATA_SOURCE_PASS
+              value: {{ .Values.bookingDb.password }}
+          ports:
+            - containerPort: 9187
+          resources:
+            requests:
+              cpu: {{ .Values.global.resources.requests.cpu }}
+              memory: {{ .Values.global.resources.requests.memory }}
+            limits:
+              cpu: {{ .Values.global.resources.limits.cpu }}
+              memory: {{ .Values.global.resources.limits.memory }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: booking-postgres-exporter
+spec:
+  selector:
+    app: booking-postgres-exporter
+  ports:
+    - protocol: TCP
+      port: 9187
+      targetPort: 9187

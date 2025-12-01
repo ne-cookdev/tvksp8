@@ -52,6 +52,9 @@ logging:
     org.springframework.cloud.gateway.route.RouteDefinitionLocator: TRACE
 
 management:
+  tracing:
+    sampling:
+      probability: 1.0
   endpoint:
     gateway:
       enabled: true
@@ -59,6 +62,11 @@ management:
     web:
       exposure:
         include: "*"
+
+otel:
+  exporter:
+    otlp:
+      endpoint: http://jaeger:4318
 
 server:
   port: 8080

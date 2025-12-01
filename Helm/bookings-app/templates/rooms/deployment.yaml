@@ -30,7 +30,7 @@ spec:
             - name: SPRING_DATASOURCE_PASSWORD
               value: {{ .Values.roomsService.db.password }}
             - name: KAFKA_BOOTSTRAP_SERVERS
-              value: {{ .Values.roomsService.kafka.bootstrapServers }}
+              value: {{ .Values.kafka.bootstrapServers }}
           resources:
             requests:
               cpu: {{ .Values.global.resources.requests.cpu }}
@@ -40,13 +40,13 @@ spec:
               memory: {{ .Values.global.resources.limits.memory }}
           readinessProbe:
             httpGet:
-              path: /actuator/health
+              path: /actuator/health/readiness
               port: {{ .Values.roomsService.port }}
             initialDelaySeconds: 10
             periodSeconds: 10
           livenessProbe:
             httpGet:
-              path: /actuator/health
+              path: /actuator/health/liveness
               port: {{ .Values.roomsService.port }}
             initialDelaySeconds: 30
             periodSeconds: 20

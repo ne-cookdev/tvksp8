@@ -13,6 +13,7 @@ import rksp.task8.bookings_service.entity.Booking;
 import rksp.task8.bookings_service.entity.BookingStatus;
 import rksp.task8.bookings_service.entity.BookingType;
 import rksp.task8.bookings_service.mapper.BookingMapper;
+import rksp.task8.bookings_service.messaging.BookingEventProducer;
 import rksp.task8.bookings_service.repository.BookingRepository;
 import rksp.task8.bookings_service.service.BookingService;
 
@@ -22,6 +23,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class BookingServiceImpl implements BookingService {
     private final BookingRepository bookingRepository;
+    private final BookingEventProducer producer;
     private final RoomsClient roomsClient;
     private final CarClient carClient;
 
@@ -55,6 +57,8 @@ public class BookingServiceImpl implements BookingService {
                     .status(BookingStatus.ACTIVE)
                     .type(BookingType.ROOM)
                     .build();
+
+            producer.publishBookingCreated(String.valueOf(request.contact()));
 
             return BookingMapper.toDto(bookingRepository.save(booking));
         } catch (Exception exc) {
