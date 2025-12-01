@@ -32,7 +32,3 @@ data:
       - job_name: 'cars-postgres'
         static_configs:
           - targets: ['cars-postgres-exporter:9187']
-      
-      - job_name: 'node-exporter'
-        static_configs:
-          - targets: ['node-exporter:9100']
